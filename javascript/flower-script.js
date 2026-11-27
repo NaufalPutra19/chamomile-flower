@@ -14,16 +14,40 @@ function startGarden() {
     const content = document.getElementById('main-content');
     content.style.opacity = '1';
 
-    // 4. Mulai Tumbuhkan Bunga
+    // 4. Hitung batas tinggi bunga agar tidak menutupi teks, lalu tumbuhkan bunga
+    updateGardenBounds();
     plantFlowers();
 }
 
+function updateGardenBounds() {
+    const garden = document.getElementById('garden');
+    const content = document.getElementById('main-content');
+    if (!garden || !content) return;
+
+    const gardenHeight = garden.clientHeight || window.innerHeight;
+    const contentBottom = content.getBoundingClientRect().bottom;
+    const isMobile = window.innerWidth <= 600;
+    // Ruang ekstra untuk kepala bunga (~30px) + jarak aman dari teks
+    const headAndGapBuffer = isMobile ? 48 : 56;
+    const availableBelowText = gardenHeight - contentBottom - headAndGapBuffer;
+
+    const defaultMaxStem = gardenHeight * 0.56;
+    const maxStem = Math.max(80, Math.min(defaultMaxStem, availableBelowText));
+
+    garden.style.setProperty('--max-stem', `${maxStem}px`);
+}
+
+window.addEventListener('resize', updateGardenBounds);
+window.addEventListener('orientationchange', () => {
+    setTimeout(updateGardenBounds, 150);
+});
+
 function plantFlowers() {
     const garden = document.getElementById('garden');
-    
-    // JUMLAH BUNGA: Naikkan jadi 80 biar rimbun banget!
-    // Kalau HP kentang agak lag, turunin jadi 50.
-    const flowerCount = 80; 
+    garden.innerHTML = '';
+
+    // Sesuaikan jumlah bunga untuk layar HP agar tetap rimbun tapi ringan & proporsional
+    const flowerCount = window.innerWidth <= 600 ? 55 : 80;
 
     for (let i = 0; i < flowerCount; i++) {
         createFlower(garden);
@@ -36,28 +60,31 @@ function createFlower(garden) {
 
     // POSISI ACAK (Responsive)
     // Menggunakan % agar menyesuaikan lebar layar HP/Laptop
-    const leftPos = Math.random() * 98 + 1; // 1% sampai 99%
+    const leftPos = Math.random() * 94 + 3; // 3% sampai 97%
     wrapper.style.left = `${leftPos}%`;
 
     // UKURAN ACAK (Perspektif)
     // Bunga yang lebih kecil (jauh) dan besar (dekat)
-    const scale = Math.random() * 0.6 + 0.4; // 0.4x sampai 1.0x
+    const isMobile = window.innerWidth <= 600;
+    const minScale = isMobile ? 0.55 : 0.65;
+    const maxScale = isMobile ? 0.9 : 1.0;
+    const scale = Math.random() * (maxScale - minScale) + minScale;
+    wrapper.style.setProperty('--scale', scale.toFixed(2));
     wrapper.style.transform = `scale(${scale})`;
-    
-    // Z-INDEX: Yang besar (dekat) harus di atas yang kecil (jauh)
-    wrapper.style.zIndex = Math.floor(scale * 100); 
 
-    // TINGGI TANGKAI (Acak)
-    // Bunga dekat (skala besar) harusnya lebih tinggi visualnya
-    // Kita kasih variasi 30vh sampai 60vh
-    const height = Math.random() * 30 + 30; 
+    // Z-INDEX: Yang besar (dekat) harus di atas yang kecil (jauh)
+    wrapper.style.zIndex = Math.floor(scale * 100);
+
+    // RASIO TINGGI TANGKAI (Acak terhadap --max-stem)
+    // Bunga bervariasi dari 48% hingga 100% dari batas tinggi aman di bawah teks
+    const heightRatio = Math.random() * 0.52 + 0.48;
 
     /* --- MEMBUAT ELEMEN --- */
-    
+
     // 1. Tangkai
     const stem = document.createElement('div');
     stem.classList.add('stem');
-    stem.style.setProperty('--h', `${height}vh`); 
+    stem.style.setProperty('--ratio', heightRatio.toFixed(3));
     
     // Delay Tumbuh (Biar gantian, 0 sampai 4 detik)
     const growDelay = Math.random() * 4;

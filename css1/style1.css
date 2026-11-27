@@ -7,6 +7,7 @@
 body {
     background-color: #000;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow: hidden; /* Mencegah scroll bar muncul */
     font-family: 'Courier New', Courier, monospace;
     display: flex;
@@ -81,31 +82,58 @@ body {
 /* --- Teks Utama --- */
 .content {
     position: absolute;
-    top: 15%;
-    width: 90%;
+    top: clamp(24px, 10dvh, 14%);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92%, 820px);
+    padding: 0 12px;
     text-align: center;
     color: white;
-    z-index: 10;
+    z-index: 200; /* Selalu di atas bunga */
     opacity: 0; /* Hidden dulu sebelum tombol diklik */
     transition: opacity 2s ease 1s;
+    pointer-events: none;
 }
 
 .content h1 {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
+    font-size: clamp(1.35rem, 4.2vw, 2.5rem);
+    line-height: 1.35;
+    margin-bottom: 12px;
     text-shadow: 0 0 15px rgba(255,255,255,0.6);
 }
 
 .content p {
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 2.4vw, 1.1rem);
+    line-height: 1.4;
     color: #ddd;
     text-shadow: 0 0 5px rgba(0,0,0,0.8);
 }
 
-/* Responsive Text untuk HP */
+/* Responsive Text untuk HP & layar pendek */
 @media (max-width: 768px) {
-    .content h1 { font-size: 1.8rem; }
-    .content p { font-size: 0.9rem; }
+    .content {
+        top: clamp(20px, 7dvh, 64px);
+    }
+    .content h1 {
+        font-size: clamp(1.25rem, 5.2vw, 1.8rem);
+        margin-bottom: 8px;
+    }
+    .content p {
+        font-size: clamp(0.85rem, 3.4vw, 1rem);
+    }
+}
+
+@media (max-height: 540px) {
+    .content {
+        top: 16px;
+    }
+    .content h1 {
+        font-size: clamp(1.1rem, 3.2vw, 1.5rem);
+        margin-bottom: 6px;
+    }
+    .content p {
+        font-size: 0.85rem;
+    }
 }
 
 /* --- Container Taman --- */
@@ -113,11 +141,13 @@ body {
     position: relative;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
+    z-index: 1;
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    /* Agar bunga tidak terlalu mepet bawah banget */
-    padding-bottom: 0; 
+    overflow: hidden;
+    padding-bottom: 0;
 }
 
 /* --- Komponen Bunga --- */
@@ -146,7 +176,8 @@ body {
 /* Kepala Bunga */
 .flower-head {
     position: absolute;
-    top: 0; 
+    top: 0;
+    left: 50%;
     width: 40px;
     height: 40px;
     transform: translate(-50%, -50%) scale(0); 
@@ -209,7 +240,7 @@ body {
 
 @keyframes grow-stem {
     0% { height: 0; }
-    100% { height: var(--h); }
+    100% { height: calc(var(--max-stem, 50vh) * var(--ratio, 0.7)); }
 }
 
 @keyframes bloom-head {
@@ -223,6 +254,6 @@ body {
 }
 
 @keyframes sway {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(4deg); }
+    0%, 100% { transform: scale(var(--scale, 1)) rotate(-4deg); }
+    50% { transform: scale(var(--scale, 1)) rotate(4deg); }
 }
